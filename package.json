@@ -2260,6 +2260,13 @@
 						"scope": "window",
 						"order": 22
 					},
+					"gitlens-lite.views.searchAndCompare.files.openDiffOnClick": {
+						"type": "boolean",
+						"default": true,
+						"markdownDescription": "Specifies whether to open the changes (diff) or the working file when clicking a file in the _Search & Compare_ view",
+						"scope": "window",
+						"order": 23
+					},
 					"gitlens-lite.views.searchAndCompare.files.icon": {
 						"type": "string",
 						"default": "type",

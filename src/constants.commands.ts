@@ -30,7 +30,7 @@ type InternalScmGroupedViewCommands =
 	| 'gitlens.views.scm.grouped.welcome.dismiss'
 	| 'gitlens.views.scm.grouped.welcome.restore';
 
-type InternalViewCommands = 'gitlens.views.loadMoreChildren';
+type InternalViewCommands = 'gitlens.views.loadMoreChildren' | 'gitlens.views.openWorkingFileAtFirstChange';
 
 type InternalGlCommands =
 	| `gitlens.action.${string}`

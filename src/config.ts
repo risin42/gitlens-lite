@@ -663,7 +663,7 @@ export interface RepositoriesViewConfig {
 
 export interface SearchAndCompareViewConfig {
 	readonly avatars: boolean;
-	readonly files: ViewsFilesConfig;
+	readonly files: ViewsFilesConfig & { readonly openDiffOnClick: boolean };
 }
 
 export interface StashesViewConfig {
