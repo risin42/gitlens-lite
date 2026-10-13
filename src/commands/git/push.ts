@@ -411,7 +411,10 @@ export class PushGitCommand extends QuickCommand<State> {
 					repoPath: repo.path,
 				};
 
-				if (status?.upstream?.state.ahead === 0) {
+				if (
+					status != null &&
+					(status.upstream == null || status.upstream.missing || status.upstream.state.ahead === 0)
+				) {
 					if (!isBranchReference(state.reference) && (status.upstream == null || status.upstream.missing)) {
 						let pushDetails;
 
