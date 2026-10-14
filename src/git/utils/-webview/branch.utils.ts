@@ -148,13 +148,12 @@ async function getBranchMergeTargetNameWithoutFallback(
 	},
 ): Promise<MaybePausedResult<string | undefined>> {
 	const svc = container.git.getRepositoryService(branch.repoPath);
-	const targetBranch = options?.detectedOnly
-		? await svc.branches.getStoredDetectedMergeTargetBranchName?.(branch.name)
-		: await svc.branches.getStoredMergeTargetBranchName?.(branch.name);
-	if (targetBranch) {
-		const validated = await svc.refs.getSymbolicReferenceName?.(targetBranch, undefined, options?.cancellation);
-		return { value: validated || targetBranch, paused: false };
-	}
+	const targetBranch = await svc.branches.getStoredMergeTargetBranchName?.(
+		branch.name,
+		options?.detectedOnly ? { detectedOnly: true } : undefined,
+		options?.cancellation,
+	);
+	if (targetBranch) return { value: targetBranch, paused: false };
 
 	if (options?.cancellation?.aborted) return { value: undefined, paused: false };
 
