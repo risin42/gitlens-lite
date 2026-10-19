@@ -30,6 +30,10 @@ export function showBlameInvalidIgnoreRevsFileWarningMessage(
 	);
 }
 
+export function showFileHasNoPreviousRevisionWarningMessage(fileName: string): Promise<MessageItem | undefined> {
+	return showMessage('info', `${fileName} didn't exist before this change`, undefined, null);
+}
+
 export function showCommitHasNoPreviousCommitWarningMessage(commit?: GitCommit): Promise<MessageItem | undefined> {
 	if (commit == null) {
 		return showMessage('info', 'There is no previous commit.', 'suppressCommitHasNoPreviousCommitWarning');
