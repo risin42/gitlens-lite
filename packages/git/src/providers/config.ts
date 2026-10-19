@@ -37,6 +37,10 @@ export type GitCoreConfigKeys =
 
 export type GitConfigKeys =
 	| GitCoreConfigKeys
+	/** `remote` — the branch's upstream remote */
+	| `branch.${string}.remote`
+	/** `merge` — the upstream ref on that remote, e.g. `refs/heads/main` */
+	| `branch.${string}.merge`
 	/** `vscode-merge-base` — value determined by VS Code that is used to determine the merge base for the current branch. Once `gk-merge-base` is determined, we stop using `vscode-merge-base` */
 	| `branch.${string}.vscode-merge-base`
 	/** `github-pr-owner-number` — value determined by VS Code/GitHub PR extension that is used to determine the PR number for the current branch */
