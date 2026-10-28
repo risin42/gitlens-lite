@@ -1,5 +1,4 @@
 import type { SpawnOptions } from 'child_process';
-import { spawn } from 'child_process';
 import * as process from 'process';
 import type {
 	BranchErrorReason,
@@ -32,6 +31,7 @@ import type { SigningFormat } from '@gitlens/git/models/signature.js';
 import type { GitRunCancellation } from '@gitlens/git/run.types.js';
 import { CancellationError, getAbortSignalId, isCancellationError } from '@gitlens/utils/cancellation.js';
 import { getScopedCounter } from '@gitlens/utils/counter.js';
+import { spawnProcess } from '@gitlens/utils/env/node/exec.js';
 import { getDurationMilliseconds, hrtime } from '@gitlens/utils/hrtime.js';
 import type { LogChannel } from '@gitlens/utils/logger.js';
 import { Logger } from '@gitlens/utils/logger.js';
@@ -1161,7 +1161,7 @@ export class Git {
 		}
 
 		const command = await this.path();
-		const proc = spawn(command, runArgs, spawnOpts);
+		const proc = spawnProcess(command, runArgs, spawnOpts);
 
 		if (stdin) {
 			endStdin(proc.stdin, stdin, stdinEncoding);
