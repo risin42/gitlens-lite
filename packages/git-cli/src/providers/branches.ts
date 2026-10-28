@@ -1386,7 +1386,9 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 							`Unable to merge '${branch}' and '${targetBranch}' as they have no common ancestor`,
 						);
 						return createConflictDetectionError('noMergeBase');
-					} else if (ex instanceof GitError) {
+					} else if (ex instanceof GitError && ex.stdout) {
+						// A conflicted merge exits non-zero but still writes its result (at least the tree OID); a
+						// failure with no output is an error, not a clean merge
 						data = ex.stdout;
 					} else {
 						scope?.error(ex);
@@ -1421,8 +1423,8 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 		ontoTreeOid: string,
 		cancellation?: AbortSignal,
 	): Promise<ConflictDetectionResult> {
-		// `runMergeTreeStep` relies on `--merge-base`, which requires Git v2.40+
-		if (!(await this.git.supports('git:merge-tree:merge-base'))) {
+		// `runMergeTreeStep` passes a tree as `ours`, which needs Git v2.45+
+		if (!(await this.git.supports('git:merge-tree:trees'))) {
 			return createConflictDetectionError('unsupported');
 		}
 
@@ -1527,7 +1529,9 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 			} else if (GitErrors.noMergeBase.test(msg)) {
 				scope?.error(ex, `Unable to merge '${ours}' and '${theirs}' as they have no common ancestor`);
 				return { ok: false, reason: 'noMergeBase' };
-			} else if (ex instanceof GitError) {
+			} else if (ex instanceof GitError && ex.stdout) {
+				// A conflicted merge exits non-zero but still writes its result (at least the tree OID); a failure
+				// with no output is an error, not a clean merge
 				data = ex.stdout;
 			} else {
 				scope?.error(ex, 'Failed to execute merge-tree for conflict check');
@@ -1547,8 +1551,8 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 	): Promise<ConflictDetectionResult> {
 		const scope = getScopedLogger();
 
-		// `runMergeTreeStep` relies on `--merge-base`, which requires Git v2.40+
-		if (!(await this.git.supports('git:merge-tree:merge-base'))) {
+		// `runMergeTreeStep` passes a tree as `ours`, which needs Git v2.45+
+		if (!(await this.git.supports('git:merge-tree:trees'))) {
 			return createConflictDetectionError('unsupported');
 		}
 
