@@ -260,7 +260,7 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 				user.email = configMap.get('user.email');
 			} else {
 				user.name =
-					process_env.GIT_AUTHOR_NAME || process_env.GIT_COMMITTER_NAME || userInfo()?.username || undefined;
+					process_env.GIT_AUTHOR_NAME || process_env.GIT_COMMITTER_NAME || getOsUsername() || undefined;
 				if (!user.name) {
 					// If we found no user data, mark it so we won't bother trying again
 					this.cache.currentUser.set(repoPath, null);
@@ -288,10 +288,8 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 			this.cache.currentUser.set(repoPath, user);
 			return user;
 		} catch (ex) {
+			// A failed read says nothing about the user, so nothing is kept: the next call reads again
 			scope?.error(ex);
-
-			// Mark it so we won't bother trying again
-			this.cache.currentUser.set(repoPath, null);
 			return undefined;
 		}
 	}
@@ -1024,5 +1022,17 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 		this.cache.clearCaches(repoPath, 'config', 'gkConfig');
 
 		this._migratedRepos.add(repoPath);
+	}
+}
+
+/**
+ * The OS account's name; `undefined` when the OS has none for the process's uid (a container run under a bare uid),
+ * where `userInfo` throws: that is no user data, not a read that failed
+ */
+function getOsUsername(): string | undefined {
+	try {
+		return userInfo().username || undefined;
+	} catch {
+		return undefined;
 	}
 }
