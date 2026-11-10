@@ -7,7 +7,7 @@ import type { GitDir, RepositoryChange } from '../models/repository.js';
 import type { WatcherRepoChangeEvent } from './changeEvent.js';
 import type { GitIgnoreFilter } from './gitIgnoreFilter.js';
 import type { FileWatcher, FileWatchingProvider } from './provider.js';
-import { shouldIgnoreWorkingTreePath } from './watcherPatterns.js';
+import { createWorkingTreeNoiseFilter } from './watcherPatterns.js';
 import type { WatchGroupHooks } from './watchGroup.js';
 import { WatchGroup } from './watchGroup.js';
 import { RepositoryWatchSession } from './watchSession.js';
@@ -350,9 +350,12 @@ export class RepositoryWatchService implements UnifiedDisposable {
 				.catch(() => {});
 		}
 
+		// Compiled once per watcher: the check runs on every raw event, ahead of anything else
+		const isNoise = createWorkingTreeNoiseFilter(repoPath);
+
 		const watcher = this.provider.createWatcher(repoPath, '**', event => {
-			// Fast noise check (node_modules, .git, .watchman-cookie-)
-			if (shouldIgnoreWorkingTreePath(event.path)) return;
+			// Fast noise check (node_modules, .git, .watchman-cookie-) of the part of the path inside the repository
+			if (isNoise(event.path)) return;
 
 			// Detect .gitignore changes — refresh the filter and notify the host
 			const relativePath = isDescendant(event.path, repoPath) ? relative(repoPath, event.path) : undefined;
