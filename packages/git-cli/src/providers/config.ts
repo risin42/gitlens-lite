@@ -162,6 +162,7 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 	}
 
 	@trace()
+	/** Rejects when git couldn't read the configuration; a read that matched no key is an empty map */
 	getConfigRegex(
 		repoPath: string | undefined,
 		pattern: string,
@@ -190,6 +191,11 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 			{ cwd: repoPath ?? '', errors: 'ignore', runLocally: options?.runGitLocally },
 			...args,
 		);
+		// 1 is git's exit code for no key matching; anything else is a read that never answered
+		if (result.completion.status !== 'exited' || (result.exitCode !== 0 && result.exitCode !== 1)) {
+			throw new Error(`Unable to read the config keys matching '${pattern}'`);
+		}
+
 		// Deliberately NOT `.trim()`-ed: an explicit-empty value's LAST line ends in a meaningful trailing
 		// space, and `.trim()`-ing the whole (possibly multi-line) buffer strips it — `parseConfigRegexOutput`
 		// already skips the blank line a trailing newline produces, so no trim is needed.
@@ -670,11 +676,22 @@ export class ConfigGitSubProvider implements GitConfigSubProvider {
 
 	@debug()
 	async getSigningConfig(repoPath: string): Promise<SigningConfig> {
+		const scope = getScopedLogger();
+
 		// Fetch all signing-related config in one call
-		const configMap = await this.getConfigRegex(
-			repoPath,
-			'^(commit\\.gpgsign|gpg\\.format|user\\.signingkey|gpg\\.program|gpg\\.ssh\\.program|gpg\\.ssh\\.allowedsignersfile)$',
-		);
+		let configMap: Map<string, string>;
+		try {
+			configMap = await this.getConfigRegex(
+				repoPath,
+				'^(commit\\.gpgsign|gpg\\.format|user\\.signingkey|gpg\\.program|gpg\\.ssh\\.program|gpg\\.ssh\\.allowedsignersfile)$',
+			);
+		} catch (ex) {
+			if (ex instanceof WorkspaceUntrustedError) throw ex;
+
+			// Not every caller can take a rejection, so a failed read answers the defaults, which nothing keeps
+			scope?.error(ex);
+			configMap = new Map();
+		}
 
 		// Extract values (keys are lowercase in git output)
 		const enabledRaw = configMap.get('commit.gpgsign');
