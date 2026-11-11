@@ -3914,7 +3914,8 @@
 				"defaults": {
 					"dark": "#FFFFFF13",
 					"light": "#0000000C",
-					"highContrast": "#FFFFFF13"
+					"highContrast": "#FFFFFF13",
+					"highContrastLight": "#0000000C"
 				}
 			},
 			{
@@ -3923,7 +3924,8 @@
 				"defaults": {
 					"dark": "#BEBEBE",
 					"light": "#747474",
-					"highContrast": "#BEBEBE"
+					"highContrast": "#BEBEBE",
+					"highContrastLight": "#292929"
 				}
 			},
 			{
@@ -3932,7 +3934,8 @@
 				"defaults": {
 					"dark": "#00BCF299",
 					"light": "#00BCF299",
-					"highContrast": "#00BCF2FF"
+					"highContrast": "#00BCF2FF",
+					"highContrastLight": "#005873"
 				}
 			},
 			{
@@ -3941,7 +3944,8 @@
 				"defaults": {
 					"dark": "#00000000",
 					"light": "#00000000",
-					"highContrast": "#00000000"
+					"highContrast": "#00000000",
+					"highContrastLight": "#00000000"
 				}
 			},
 			{
@@ -3950,7 +3954,8 @@
 				"defaults": {
 					"dark": "#99999959",
 					"light": "#99999959",
-					"highContrast": "#99999999"
+					"highContrast": "#99999999",
+					"highContrastLight": "#292929"
 				}
 			},
 			{
@@ -3959,7 +3964,8 @@
 				"defaults": {
 					"dark": "#00BCF233",
 					"light": "#00BCF233",
-					"highContrast": "#00BCF233"
+					"highContrast": "#00BCF233",
+					"highContrastLight": "#00BCF233"
 				}
 			},
 			{
@@ -3968,7 +3974,8 @@
 				"defaults": {
 					"dark": "#00BCF299",
 					"light": "#00BCF299",
-					"highContrast": "#00BCF299"
+					"highContrast": "#00BCF299",
+					"highContrastLight": "#008db6"
 				}
 			},
 			{
@@ -3976,7 +3983,8 @@
 				"defaults": {
 					"dark": "#3fb950",
 					"light": "#1a7f37",
-					"highContrast": "#68ff79"
+					"highContrast": "#68ff79",
+					"highContrastLight": "#374e06"
 				},
 				"description": "Specifies the icon color of open issues in the GitLens views"
 			},
@@ -3985,7 +3993,8 @@
 				"defaults": {
 					"dark": "#a371f7",
 					"light": "#8250df",
-					"highContrast": "#8945ff"
+					"highContrast": "#8945ff",
+					"highContrastLight": "#652D90"
 				},
 				"description": "Specifies the icon color of closed issues in the GitLens views"
 			},
@@ -3995,7 +4004,8 @@
 				"defaults": {
 					"dark": "#f85149",
 					"light": "#cf222e",
-					"highContrast": "#ff544b"
+					"highContrast": "#ff544b",
+					"highContrastLight": "#ad0707"
 				}
 			},
 			{
@@ -4004,7 +4014,8 @@
 				"defaults": {
 					"dark": "#3fb950",
 					"light": "#1a7f37",
-					"highContrast": "#68ff79"
+					"highContrast": "#68ff79",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4013,7 +4024,8 @@
 				"defaults": {
 					"dark": "#a371f7",
 					"light": "#8250df",
-					"highContrast": "#8945ff"
+					"highContrast": "#8945ff",
+					"highContrastLight": "#652D90"
 				}
 			},
 			{
@@ -4022,7 +4034,8 @@
 				"defaults": {
 					"dark": "#35b15e",
 					"light": "#35b15e",
-					"highContrast": "#4dff88"
+					"highContrast": "#4dff88",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4031,7 +4044,8 @@
 				"defaults": {
 					"dark": "#35b15e",
 					"light": "#35b15e",
-					"highContrast": "#4dff88"
+					"highContrast": "#4dff88",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4040,7 +4054,8 @@
 				"defaults": {
 					"dark": "#b15e35",
 					"light": "#b15e35",
-					"highContrast": "#ff874c"
+					"highContrast": "#ff874c",
+					"highContrastLight": "#783e21"
 				}
 			},
 			{
@@ -4049,7 +4064,8 @@
 				"defaults": {
 					"light": "gitDecoration.addedResourceForeground",
 					"dark": "gitDecoration.addedResourceForeground",
-					"highContrast": "gitDecoration.addedResourceForeground"
+					"highContrast": "gitDecoration.addedResourceForeground",
+					"highContrastLight": "gitDecoration.addedResourceForeground"
 				}
 			},
 			{
@@ -4058,7 +4074,8 @@
 				"defaults": {
 					"light": "gitDecoration.renamedResourceForeground",
 					"dark": "gitDecoration.renamedResourceForeground",
-					"highContrast": "gitDecoration.renamedResourceForeground"
+					"highContrast": "gitDecoration.renamedResourceForeground",
+					"highContrastLight": "gitDecoration.renamedResourceForeground"
 				}
 			},
 			{
@@ -4067,7 +4084,8 @@
 				"defaults": {
 					"light": "gitDecoration.deletedResourceForeground",
 					"dark": "gitDecoration.deletedResourceForeground",
-					"highContrast": "gitDecoration.deletedResourceForeground"
+					"highContrast": "gitDecoration.deletedResourceForeground",
+					"highContrastLight": "gitDecoration.deletedResourceForeground"
 				}
 			},
 			{
@@ -4076,7 +4094,8 @@
 				"defaults": {
 					"light": "gitDecoration.ignoredResourceForeground",
 					"dark": "gitDecoration.ignoredResourceForeground",
-					"highContrast": "gitDecoration.ignoredResourceForeground"
+					"highContrast": "gitDecoration.ignoredResourceForeground",
+					"highContrastLight": "gitDecoration.ignoredResourceForeground"
 				}
 			},
 			{
@@ -4085,7 +4104,8 @@
 				"defaults": {
 					"light": "gitDecoration.modifiedResourceForeground",
 					"dark": "gitDecoration.modifiedResourceForeground",
-					"highContrast": "gitDecoration.modifiedResourceForeground"
+					"highContrast": "gitDecoration.modifiedResourceForeground",
+					"highContrastLight": "gitDecoration.modifiedResourceForeground"
 				}
 			},
 			{
@@ -4094,7 +4114,8 @@
 				"defaults": {
 					"light": "gitDecoration.untrackedResourceForeground",
 					"dark": "gitDecoration.untrackedResourceForeground",
-					"highContrast": "gitDecoration.untrackedResourceForeground"
+					"highContrast": "gitDecoration.untrackedResourceForeground",
+					"highContrastLight": "gitDecoration.untrackedResourceForeground"
 				}
 			},
 			{
@@ -4103,7 +4124,8 @@
 				"defaults": {
 					"light": "gitDecoration.renamedResourceForeground",
 					"dark": "gitDecoration.renamedResourceForeground",
-					"highContrast": "gitDecoration.renamedResourceForeground"
+					"highContrast": "gitDecoration.renamedResourceForeground",
+					"highContrastLight": "gitDecoration.renamedResourceForeground"
 				}
 			},
 			{
@@ -4112,7 +4134,8 @@
 				"defaults": {
 					"dark": "#35b15e",
 					"light": "#35b15e",
-					"highContrast": "#4dff88"
+					"highContrast": "#4dff88",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4121,7 +4144,8 @@
 				"defaults": {
 					"dark": "#b15e35",
 					"light": "#b15e35",
-					"highContrast": "#ff874c"
+					"highContrast": "#ff874c",
+					"highContrastLight": "#783e21"
 				}
 			},
 			{
@@ -4130,7 +4154,8 @@
 				"defaults": {
 					"dark": "#D8AF1B",
 					"light": "#D8AF1B",
-					"highContrast": "#D8AF1B"
+					"highContrast": "#D8AF1B",
+					"highContrastLight": "#895503"
 				}
 			},
 			{
@@ -4139,7 +4164,8 @@
 				"defaults": {
 					"dark": "sideBar.foreground",
 					"light": "sideBar.foreground",
-					"highContrast": "sideBar.foreground"
+					"highContrast": "sideBar.foreground",
+					"highContrastLight": "sideBar.foreground"
 				}
 			},
 			{
@@ -4148,7 +4174,8 @@
 				"defaults": {
 					"dark": "sideBar.foreground",
 					"light": "sideBar.foreground",
-					"highContrast": "sideBar.foreground"
+					"highContrast": "sideBar.foreground",
+					"highContrastLight": "sideBar.foreground"
 				}
 			},
 			{
@@ -4157,7 +4184,8 @@
 				"defaults": {
 					"light": "#ad0707",
 					"dark": "#c74e39",
-					"highContrast": "#c74e39"
+					"highContrast": "#c74e39",
+					"highContrastLight": "#ad0707"
 				}
 			},
 			{
@@ -4166,7 +4194,8 @@
 				"defaults": {
 					"light": "#ad0707",
 					"dark": "#c74e39",
-					"highContrast": "#c74e39"
+					"highContrast": "#c74e39",
+					"highContrastLight": "#ad0707"
 				}
 			},
 			{
@@ -4175,7 +4204,8 @@
 				"defaults": {
 					"dark": "#D8AF1B",
 					"light": "#D8AF1B",
-					"highContrast": "#D8AF1B"
+					"highContrast": "#D8AF1B",
+					"highContrastLight": "#895503"
 				}
 			},
 			{
@@ -4183,7 +4213,7 @@
 				"description": "Specifies the decoration foreground color of the status when a paused operation has no unresolved conflicts and is ready to continue",
 				"defaults": {
 					"light": "#2da44e",
-					"highContrastLight": "#2da44e",
+					"highContrastLight": "#374e06",
 					"dark": "#3fb950",
 					"highContrast": "#3fb950"
 				}
@@ -4194,7 +4224,8 @@
 				"defaults": {
 					"dark": "#909090",
 					"light": "#949494",
-					"highContrast": "#d3d3d3"
+					"highContrast": "#d3d3d3",
+					"highContrastLight": "#595959"
 				}
 			},
 			{
@@ -4203,7 +4234,8 @@
 				"defaults": {
 					"dark": "#35b15e",
 					"light": "#35b15e",
-					"highContrast": "#4dff88"
+					"highContrast": "#4dff88",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4212,7 +4244,8 @@
 				"defaults": {
 					"dark": "#35b15e",
 					"light": "#35b15e",
-					"highContrast": "#4dff88"
+					"highContrast": "#4dff88",
+					"highContrastLight": "#374e06"
 				}
 			},
 			{
@@ -4221,7 +4254,8 @@
 				"defaults": {
 					"light": "#895503",
 					"dark": "#E2C08D",
-					"highContrast": "#E2C08D"
+					"highContrast": "#E2C08D",
+					"highContrastLight": "#895503"
 				}
 			},
 			{
@@ -4230,7 +4264,8 @@
 				"defaults": {
 					"light": "#ad0707",
 					"dark": "#c74e39",
-					"highContrast": "#c74e39"
+					"highContrast": "#c74e39",
+					"highContrastLight": "#ad0707"
 				}
 			}
 		],
