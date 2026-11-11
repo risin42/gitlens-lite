@@ -1581,9 +1581,14 @@ export class Cache implements Disposable {
 
 	getInitialCommitSha(
 		repoPath: string,
-		factory: (commonPath: string) => PromiseOrValue<string | undefined>,
+		factory: (
+			commonPath: string,
+			cacheable: CacheController,
+			cancellation?: AbortSignal,
+		) => PromiseOrValue<string | undefined>,
+		cancellation?: AbortSignal,
 	): Promise<string | undefined> {
-		return this.getSharedSimple(this.initialCommitSha, repoPath, factory);
+		return this.getSharedSimple(this.initialCommitSha, repoPath, factory, cancellation);
 	}
 
 	/** A rejected factory is never cached (`PromiseMap` evicts on rejection) — a failed read retries next time. */
@@ -1838,7 +1843,9 @@ export class Cache implements Disposable {
 		repoPath: string,
 		// `cacheable` is forwarded so a factory can refuse the entry when the read FAILED rather than
 		// genuinely produced nothing — see `getSharedSimpleWithKey` for why that distinction matters.
-		factory: (commonPath: string, cacheable: CacheController) => PromiseOrValue<T>,
+		factory: (commonPath: string, cacheable: CacheController, cancellation?: AbortSignal) => PromiseOrValue<T>,
+		// Only a `PromiseMap` takes one; its factory's signal aborts once every waiter has aborted
+		cancellation?: AbortSignal,
 	): Promise<T> {
 		const commonPath = this.getCommonPath(repoPath);
 
@@ -1848,7 +1855,11 @@ export class Cache implements Disposable {
 		if (cache instanceof PromiseCache) {
 			return cache.getOrCreate(commonPath, cacheable => Promise.resolve(factory(commonPath, cacheable)));
 		}
-		return cache.getOrCreate(commonPath, cacheable => Promise.resolve(factory(commonPath, cacheable)));
+		return cache.getOrCreate(
+			commonPath,
+			(cacheable, signal) => Promise.resolve(factory(commonPath, cacheable, signal)),
+			cancellation,
+		);
 	}
 
 	private async getSharedSimpleWithKey<T>(
