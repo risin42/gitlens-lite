@@ -6,6 +6,44 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [19.6.1] - 2026-11-12
+
+### Added
+
+- Adds a `gitlens-lite.views.searchAndCompare.files.openDiffOnClick` setting to open the working file at its first change, instead of the changes, when clicking a file in the _Search & Compare_ view ([#1651](https://github.com/gitkraken/vscode-gitlens/issues/1651))
+
+### Changed
+
+- Syncs fixes from upstream GitLens through November 11, 2026
+- Changes _Change Merge Target_ to suggest the branch's resolved merge target
+- Changes the _Push_ command to refuse to push a branch with no resolvable remote, instead of running a bare `git push`
+- Changes terminal links to look up the repository of the terminal's working directory
+- Changes quick wizard inputs to stay open on an invalid value
+
+### Fixed
+
+- Fixes opening renamed and missing files on click ([#5967](https://github.com/gitkraken/vscode-gitlens/issues/5967))
+- Fixes opening a renamed file that isn't in the working tree, comparison file rows pointing at the wrong revision, and the rename diff under a comparison's _Ahead_ files ([#5975](https://github.com/gitkraken/vscode-gitlens/issues/5975))
+- Fixes opening diffs for re-added files, including after a rename-away, and _Open Blame Prior to this Change_ when the change added the file ([#5914](https://github.com/gitkraken/vscode-gitlens/issues/5914))
+- Fixes terminal links in multi-repository workspaces ([#5986](https://github.com/gitkraken/vscode-gitlens/issues/5986))
+- Fixes fetching a remote branch running `git fetch <remote> <remote>` ([#4950](https://github.com/gitkraken/vscode-gitlens/issues/4950))
+- Fixes _Push_ skipping the publish step for a branch with no upstream
+- Fixes typed labels accepting separators and directives in quick wizards
+- Fixes merge targets sticking to a deleted branch
+- Fixes push, fetch, and pull using the wrong remote and branch when a remote's name contains a `/`, on older Git, or for a remote named `remotes`
+- Fixes push and fetch using the local remote-tracking name instead of the upstream's branch name on the remote (custom fetch refspecs)
+- Fixes a branch tracking a local branch being treated as tracking a remote one
+- Fixes rebase conflict detection reporting no conflicts on Git < 2.45
+- Fixes a failed Git spawn keeping the process alive for its full timeout
+- Fixes a Git command's own timeout being ignored when the default timeout is disabled, and a stream killed by its timeout not being reported as timed out
+- Fixes one failed Git lookup failing every later Git command
+- Fixes a repository's own `.git` folder resolving as a bare repository when `core.bare` is unset
+- Fixes working-tree changes being lost when the gitignore filter fails to load
+- Fixes GitLab remote links for repositories in nested groups
+- Fixes Bitbucket SSH remote links ([#6092](https://github.com/gitkraken/vscode-gitlens/issues/6092))
+- Fixes webviews not reporting focus regained after a blur
+- Fixes the missing high contrast hover cue on buttons, the copy button's missing accessible name and copy announcement, and checkboxes ignoring their border color
+
 ## [19.1.2] - 2026-10-08
 
 ### Changed
