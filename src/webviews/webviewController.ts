@@ -841,12 +841,11 @@ export class WebviewController<
 		const webRootUri = this.getWebRootUri();
 		const uri = Uri.joinPath(webRootUri, this.descriptor.fileName);
 
-		const [bytes, bootstrap, head, body, endOfBody] = await Promise.all([
+		const [bytes, bootstrap, head, body] = await Promise.all([
 			workspace.fs.readFile(uri),
 			this.provider.includeBootstrap?.(true),
 			this.provider.includeHead?.(),
 			this.provider.includeBody?.(),
-			this.provider.includeEndOfBody?.(),
 		]);
 
 		const sw = maybeStopWatch(scope, { log: { onlyExit: true, level: 'debug' } });
@@ -869,7 +868,6 @@ export class WebviewController<
 			serialized,
 			head,
 			body,
-			endOfBody,
 			getWebviewHostEnvironmentAttributes(getWebviewHostEnvironment()),
 		);
 		return html;
@@ -877,7 +875,7 @@ export class WebviewController<
 }
 
 const htmlTokensRegex =
-	/#{(head|body|endOfBody|webviewId|webviewInstanceId|placement|hostEnvironment|cspSource|cspNonce|root|webroot|state)}/g;
+	/#{(head|body|webviewId|webviewInstanceId|placement|hostEnvironment|cspSource|cspNonce|root|webroot|state)}/g;
 
 export function replaceWebviewHtmlTokens<SerializedState>(
 	html: string,
@@ -891,7 +889,6 @@ export function replaceWebviewHtmlTokens<SerializedState>(
 	bootstrap?: SerializedState | string,
 	head?: string,
 	body?: string,
-	endOfBody?: string,
 	hostEnvironment?: string,
 ): string {
 	return html.replace(htmlTokensRegex, (_substring: string, token: string) => {
@@ -904,14 +901,6 @@ export function replaceWebviewHtmlTokens<SerializedState>(
 				return bootstrap != null
 					? base64(typeof bootstrap === 'string' ? bootstrap : JSON.stringify(bootstrap))
 					: '';
-			case 'endOfBody':
-				return `${
-					bootstrap != null
-						? `<script type="text/javascript" nonce="${cspNonce}">window.bootstrap=${
-								typeof bootstrap === 'string' ? bootstrap : JSON.stringify(bootstrap)
-							};</script>`
-						: ''
-				}${endOfBody ?? ''}`;
 			case 'webviewId':
 				return webviewId;
 			case 'webviewInstanceId':
