@@ -3954,7 +3954,7 @@
 				"defaults": {
 					"dark": "#99999959",
 					"light": "#99999959",
-					"highContrast": "#99999999",
+					"highContrast": "#999999",
 					"highContrastLight": "#292929"
 				}
 			},
