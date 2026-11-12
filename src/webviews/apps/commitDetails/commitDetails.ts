@@ -264,7 +264,7 @@ export class GlCommitDetailsApp extends SignalWatcherWebviewApp {
 						.filesCollapsable=${false}
 						.autolinksEnabled=${s.capabilities.autolinksEnabled}
 						.autolinks=${s.autolinks.get()}
-						.formattedMessage=${s.formattedMessage.get()}
+						.formattedMessage=${s.capabilities.autolinksEnabled ? s.formattedMessage.get() : undefined}
 						.signature=${s.signature.get()}
 						.hasRemotes=${s.hasRemotes.get()}
 						.searchContext=${searchCtx}
