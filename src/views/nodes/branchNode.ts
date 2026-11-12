@@ -16,6 +16,7 @@ import { memoize } from '@gitlens/utils/decorators/memoize.js';
 import { disposableInterval } from '@gitlens/utils/disposable.js';
 import { weakEvent } from '@gitlens/utils/event.js';
 import { map } from '@gitlens/utils/iterable.js';
+import { escapeMarkdown } from '@gitlens/utils/markdown.js';
 import { getSettledValue, pauseOnCancelOrTimeout } from '@gitlens/utils/promise.js';
 import { pad } from '@gitlens/utils/string.js';
 import type { IconPath } from '../../@types/vscode.iconpath.d.js';
@@ -605,7 +606,7 @@ export async function getBranchNodeParts(
 			);
 			const providerName = providers?.length ? providers[0].name : undefined;
 
-			tooltip += `\n\nLocal branch, hasn't been published to ${providerName ?? 'a remote'}`;
+			tooltip += `\n\nLocal branch, hasn't been published to ${providerName != null ? escapeMarkdown(providerName) : 'a remote'}`;
 		}
 	}
 
@@ -620,7 +621,6 @@ export async function getBranchNodeParts(
 
 	tooltip = new MarkdownString(tooltip, true);
 	tooltip.supportHtml = true;
-	tooltip.isTrusted = true;
 
 	if (branch.starred) {
 		tooltip.appendMarkdown('\\\n$(star-full) Favorited');

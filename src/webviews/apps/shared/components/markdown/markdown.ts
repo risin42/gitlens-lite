@@ -7,10 +7,13 @@ import { Marked } from 'marked';
 import type { ThemeIcon } from 'vscode';
 import { ruleStyles } from '../styles/vscode.css.js';
 import { applyCspSafeStyles, rewriteInlineStylesToData } from './css-inline-styles.js';
+import { getCommandLinkRenderer, isAllowedRawHtml } from './markdown.utils.js';
 import '../overlays/tooltip.js';
 
 let inlineMarked: Marked | undefined;
 let blockMarked: Marked | undefined;
+/** Instances for call sites that allow command links, keyed by the identity of their (module-level) allowed list */
+const blockMarkedByAllowedCommands = new WeakMap<readonly string[], Marked>();
 
 @customElement('gl-markdown')
 export class GlMarkdown extends LitElement {
@@ -167,6 +170,14 @@ export class GlMarkdown extends LitElement {
 	@property({ type: Boolean, reflect: true })
 	inline = false;
 
+	/** The command ids whose `command:` links may render as links; any other `command:` link renders as just its
+	 *  text, and with none given (the default) no command link renders at all. Only for content GitLens itself
+	 *  generated (e.g. host-formatted hovers or autolinks) — never to make arbitrary text's links clickable.
+	 *  Must be a module-level constant array: instances are cached by its identity, so an inline literal would
+	 *  miss the cache (and re-render) every update. Has no effect on `inline` (links are always text). */
+	@property({ attribute: false })
+	allowedCommands?: readonly string[];
+
 	override render(): unknown {
 		return html`${this.markdown ? this.renderMarkdown(this.markdown) : ''}`;
 	}
@@ -197,11 +208,31 @@ export class GlMarkdown extends LitElement {
 			return html`<span>${unsafeHTML(rewriteInlineStylesToData(rendered))}</span>`;
 		}
 
-		blockMarked ??= new Marked({ breaks: true, gfm: true, renderer: getMarkdownRenderer() });
-		rendered = blockMarked.parse(markdownEscapeEscapedIcons(markdown), { async: false });
+		const allowedCommands = this.allowedCommands;
+		let marked;
+		if (allowedCommands?.length) {
+			marked = blockMarkedByAllowedCommands.get(allowedCommands);
+			if (marked == null) {
+				marked = createBlockMarked(new Set(allowedCommands));
+				blockMarkedByAllowedCommands.set(allowedCommands, marked);
+			}
+		} else {
+			blockMarked ??= createBlockMarked(undefined);
+			marked = blockMarked;
+		}
+
+		rendered = marked.parse(markdownEscapeEscapedIcons(markdown), { async: false });
 		rendered = renderThemeIconsWithinText(rendered);
 		return unsafeHTML(rewriteInlineStylesToData(rendered));
 	}
+}
+
+function createBlockMarked(allowedCommands: ReadonlySet<string> | undefined): Marked {
+	return new Marked({
+		breaks: true,
+		gfm: true,
+		renderer: { ...getMarkdownRenderer(), ...getCommandLinkRenderer(allowedCommands) },
+	});
 }
 
 const escapeReplacements: { [index: string]: string } = {
@@ -241,8 +272,7 @@ function getMarkdownRenderer(): RendererObject {
 			const images = renderImagePlaceholdersFromHtml(text);
 			if (images) return images;
 
-			const match = text.match(/^(<span[^>]+>)|(<\/\s*span>)$/);
-			return match ? text : '';
+			return isAllowedRawHtml(text) ? text : '';
 		},
 	};
 }
@@ -324,9 +354,13 @@ function getInlineMarkdownRenderer(): RendererObject {
 			// In inline mode, skip horizontal rules
 			return '';
 		},
-		image: function (this: RendererThis, { text }: Tokens.Image): string {
-			// In inline mode, use alt text if available, otherwise skip
-			return text || '';
+		image: function (this: RendererThis, { text, tokens }: Tokens.Image): string {
+			// In inline mode, use alt text if available, otherwise skip. The alt text is raw source, so it is
+			// flattened and escaped (as marked's own `alt` attribute is) rather than emitted as HTML.
+			if (tokens) {
+				text = this.parser.parseInline(tokens, this.parser.textRenderer);
+			}
+			return text ? escape(text) : '';
 		},
 		link: function (this: RendererThis, { tokens }: Tokens.Link): string | false {
 			const text = this.parser.parseInline(tokens);

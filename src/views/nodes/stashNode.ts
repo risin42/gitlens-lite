@@ -7,6 +7,7 @@ import { makeHierarchical } from '@gitlens/utils/array.js';
 import { joinPaths, normalizePath } from '@gitlens/utils/path.js';
 import { getSettledValue } from '@gitlens/utils/promise.js';
 import { sortCompare } from '@gitlens/utils/string.js';
+import { trustedMarkdownCommands } from '../../constants.markdown.js';
 import { CommitFormatter } from '../../git/formatters/commitFormatter.js';
 import { getCommitGitUri, getCommitsForFiles } from '../../git/utils/-webview/commit.utils.js';
 import { toAbortSignal } from '../../system/-webview/cancellation.js';
@@ -124,7 +125,7 @@ export class StashNode extends ViewRefNode<'stash', ViewsWithStashes, GitStashRe
 
 		const markdown = new MarkdownString(tooltip, true);
 		markdown.supportHtml = true;
-		markdown.isTrusted = true;
+		markdown.isTrusted = { enabledCommands: trustedMarkdownCommands };
 
 		return markdown;
 	}

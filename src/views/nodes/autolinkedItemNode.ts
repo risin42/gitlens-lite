@@ -1,6 +1,7 @@
 import { MarkdownString, ThemeIcon, TreeItem, TreeItemCollapsibleState } from 'vscode';
 import type { IssueOrPullRequest } from '@gitlens/git/models/issueOrPullRequest.js';
 import { fromNow } from '@gitlens/utils/date.js';
+import { escapeMarkdown, escapeMarkdownLinkTitle, getMarkdownWebLinkDestination } from '@gitlens/utils/markdown.js';
 import { isPromise } from '@gitlens/utils/promise.js';
 import type { Autolink } from '../../autolinks/models/autolinks.js';
 import { GitUri } from '../../git/gitUri.js';
@@ -76,18 +77,28 @@ export class AutolinkedItemNode extends ViewNode<'autolink', ViewsWithCommits> {
 							: 'issues',
 			);
 			item.contextValue = ContextValues.AutolinkedItem;
+
+			// The autolink's parts come from settings, a provider, or the commit message, so are escaped
+			const url = getMarkdownWebLinkDestination(autolink.url);
+			const urlText = escapeMarkdown(autolink.url);
 			item.tooltip = new MarkdownString(
 				`${
 					autolink.description
-						? `Autolinked ${autolink.description}`
+						? `Autolinked ${escapeMarkdown(autolink.description)}`
 						: `${
 								autolink.type == null
 									? 'Autolinked'
 									: autolink.type === 'pullrequest'
 										? 'Autolinked Pull Request'
 										: 'Autolinked Issue'
-							} ${autolink.prefix}${autolink.id}`
-				} \\\n[${autolink.url}](${autolink.url}${autolink.title != null ? ` "${autolink.title}"` : ''})`,
+							} ${escapeMarkdown(`${autolink.prefix}${autolink.id}`)}`
+				} \\\n${
+					url != null
+						? `[${urlText}](${url}${
+								autolink.title != null ? ` "${escapeMarkdownLinkTitle(autolink.title)}"` : ''
+							})`
+						: urlText
+				}`,
 			);
 			return item;
 		}
@@ -99,19 +110,21 @@ export class AutolinkedItemNode extends ViewNode<'autolink', ViewsWithCommits> {
 		item.iconPath = getIssueOrPullRequestThemeIcon(enriched);
 		item.contextValue = `${ContextValues.AutolinkedItem}+${enriched.type === 'pullrequest' ? 'pr' : 'issue'}`;
 
-		const linkTitle = ` "Open ${enriched.type === 'pullrequest' ? 'Pull Request' : 'Issue'} \\#${enriched.id} on ${
-			enriched.provider.name
-		}"`;
+		const linkTitle = ` "Open ${enriched.type === 'pullrequest' ? 'Pull Request' : 'Issue'} \\#${escapeMarkdownLinkTitle(
+			enriched.id,
+		)} on ${escapeMarkdownLinkTitle(enriched.provider.name)}"`;
+		const status = `was ${enriched.closed ? (enriched.state === 'merged' ? 'merged' : 'closed') : 'opened'} ${relativeTime}`;
+		// Emits no `command:` links, so it isn't trusted; the title comes from the provider, so is escaped
+		const url = getMarkdownWebLinkDestination(enriched.url);
+		const title = `**${escapeMarkdown(enriched.title.trim())}**`;
+		const id = `#${escapeMarkdown(enriched.id)}`;
 		const tooltip = new MarkdownString(
-			`${getIssueOrPullRequestMarkdownIcon(enriched)} [**${enriched.title.trim()}**](${
-				enriched.url
-			}${linkTitle}) \\\n[#${enriched.id}](${enriched.url}${linkTitle}) was ${
-				enriched.closed ? (enriched.state === 'merged' ? 'merged' : 'closed') : 'opened'
-			} ${relativeTime}`,
+			url != null
+				? `${getIssueOrPullRequestMarkdownIcon(enriched)} [${title}](${url}${linkTitle}) \\\n[${id}](${url}${linkTitle}) ${status}`
+				: `${getIssueOrPullRequestMarkdownIcon(enriched)} ${title} \\\n${id} ${status}`,
 			true,
 		);
 		tooltip.supportHtml = true;
-		tooltip.isTrusted = true;
 
 		item.tooltip = tooltip;
 

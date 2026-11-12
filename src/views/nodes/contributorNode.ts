@@ -6,6 +6,7 @@ import { formatNumeric } from '@gitlens/utils/date.js';
 import { gate } from '@gitlens/utils/decorators/gate.js';
 import { trace } from '@gitlens/utils/decorators/log.js';
 import { map } from '@gitlens/utils/iterable.js';
+import { escapeMarkdown, escapeMarkdownLinkTitle } from '@gitlens/utils/markdown.js';
 import { pluralize } from '@gitlens/utils/string.js';
 import type { GitUri } from '../../git/gitUri.js';
 import { formatCurrentUserDisplayName } from '../../git/utils/-webview/commit.utils.js';
@@ -18,6 +19,14 @@ import { CommitNode } from './commitNode.js';
 import { LoadMoreNode, MessageNode } from './common.js';
 import { FileRevisionAsCommitNode } from './fileRevisionAsCommitNode.js';
 import { insertDateMarkers } from './utils/-webview/node.utils.js';
+
+function getMarkdownMailto(email: string): string {
+	const encodedEmail = encodeURIComponent(email).replace(
+		/[!'()*]/g,
+		character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+	);
+	return `mailto:${encodedEmail.replaceAll('%40', '@')}`;
+}
 
 export class ContributorNode extends ViewNode<'contributor', ViewsWithContributors> implements PageableViewNode {
 	limit: number | undefined;
@@ -143,8 +152,10 @@ export class ContributorNode extends ViewNode<'contributor', ViewsWithContributo
 				: '';
 
 		const link = this.contributor.email
-			? `__[${this.contributor.name}](mailto:${this.contributor.email} "Email ${this.contributor.label} (${this.contributor.email})")__`
-			: `__${this.contributor.label}__`;
+			? `__[${escapeMarkdown(this.contributor.name)}](${getMarkdownMailto(this.contributor.email)} "Email ${escapeMarkdownLinkTitle(
+					this.contributor.label,
+				)} (${escapeMarkdownLinkTitle(this.contributor.email)})")__`
+			: `__${escapeMarkdown(this.contributor.label)}__`;
 
 		const lastCommitted =
 			this.contributor.latestCommitDate != null
@@ -161,7 +172,6 @@ export class ContributorNode extends ViewNode<'contributor', ViewsWithContributo
 			)}${pathContext}${stats}`,
 		);
 		markdown.supportHtml = true;
-		markdown.isTrusted = true;
 
 		item.tooltip = markdown;
 		item.iconPath = avatarUri;

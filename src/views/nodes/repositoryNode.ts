@@ -9,6 +9,7 @@ import { gate } from '@gitlens/utils/decorators/gate.js';
 import { debug, trace } from '@gitlens/utils/decorators/log.js';
 import { createDisposable, disposableInterval } from '@gitlens/utils/disposable.js';
 import { weakEvent } from '@gitlens/utils/event.js';
+import { escapeMarkdown } from '@gitlens/utils/markdown.js';
 import { pad } from '@gitlens/utils/string.js';
 import { GlyphChars } from '../../constants.js';
 import type { GitUri } from '../../git/gitUri.js';
@@ -209,9 +210,9 @@ export class RepositoryNode extends SubscribeableViewNode<'repository', ViewsWit
 		const lastFetched = (await this.repo?.getLastFetched()) ?? 0;
 
 		let description;
-		let tooltip = `${this.repo.name ?? this.uri.repoPath ?? ''}${
+		let tooltip = `${escapeMarkdown(this.repo.name ?? this.uri.repoPath ?? '')}${
 			lastFetched ? `${pad(GlyphChars.Dash, 2, 2)}Last fetched ${formatLastFetched(lastFetched, false)}` : ''
-		}${this.repo.name ? `\\\n${this.uri.repoPath}` : ''}`;
+		}${this.repo.name ? `\\\n${escapeMarkdown(this.uri.repoPath ?? '')}` : ''}`;
 		let workingStatus = '';
 
 		let contextValue: string = ContextValues.GlRepository;
@@ -286,7 +287,6 @@ export class RepositoryNode extends SubscribeableViewNode<'repository', ViewsWit
 
 		const markdown = new MarkdownString(tooltip, true);
 		markdown.supportHtml = true;
-		markdown.isTrusted = true;
 
 		item.tooltip = markdown;
 
