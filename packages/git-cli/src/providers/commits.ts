@@ -1814,7 +1814,8 @@ async function parseCommits(
 		return { commits: commits, count: count, countStashChildCommits: countStashChildCommits };
 	}
 
-	using _streamDisposer = createDisposable(() => void resultOrStream.return?.(undefined));
+	// Unawaited: the stream logs a git error the close rethrows, which must not go unhandled
+	using _streamDisposer = createDisposable(() => void resultOrStream.return?.(undefined)?.catch(() => {}));
 
 	if (stashes?.size) {
 		const allowFilteredFiles = searchFilters?.files ?? false;
