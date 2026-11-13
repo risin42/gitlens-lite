@@ -10,7 +10,7 @@ import type {
 	GitBranchesSubProvider,
 	GitBranchMergedStatus,
 } from '@gitlens/git/providers/branches.js';
-import type { GitCommandPriority } from '@gitlens/git/run.types.js';
+import type { GitCommandPriority, GitRunOptions } from '@gitlens/git/run.types.js';
 import {
 	formatDetachedHeadName,
 	getBranchId,
@@ -48,6 +48,22 @@ import { resolveBranchRemote } from './branchRemote.js';
 
 /** Minimum time between writes to the config for last accessed/modified dates */
 const dateMetadataStaleThresholdMs = 5 * 60 * 1000; // 5 minutes
+
+/**
+ * Run options that keep an unrequested remote read from prompting for credentials or hanging on a dead host.
+ * An empty `GIT_ASKPASS` also stops git consulting `core.askPass` and `SSH_ASKPASS` itself.
+ */
+const nonInteractiveNetworkOptions = {
+	configs: ['-c', 'credential.interactive=false'],
+	env: {
+		GIT_TERMINAL_PROMPT: '0',
+		GIT_ASKPASS: '',
+		SSH_ASKPASS: '',
+		SSH_ASKPASS_REQUIRE: 'never',
+		GCM_INTERACTIVE: 'never',
+	},
+	timeout: 10_000,
+} as const satisfies GitRunOptions;
 
 export class BranchesGitSubProvider implements GitBranchesSubProvider {
 	constructor(
@@ -879,6 +895,13 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 			repoPath,
 			remote,
 			async (commonPath, cacheable, signal) => {
+				const networkOptions = {
+					cwd: commonPath,
+					cancellation: signal ?? cancellation,
+					...priorityOpts,
+					...nonInteractiveNetworkOptions,
+				};
+
 				let retried = false;
 				while (true) {
 					try {
@@ -898,13 +921,7 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 							try {
 								if (!retried) {
 									retried = true;
-									await this.git.run(
-										{ cwd: commonPath, cancellation: signal ?? cancellation, ...priorityOpts },
-										'remote',
-										'set-head',
-										'-a',
-										remote,
-									);
+									await this.git.run(networkOptions, 'remote', 'set-head', '-a', remote);
 									// This just created `refs/remotes/<remote>/HEAD`, which the `local` variant
 									// may already have cached a miss for. The watcher would also catch the new
 									// ref, but evict directly so consumers of this package that don't wire up a
@@ -914,7 +931,7 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 								}
 
 								const result = await this.git.run(
-									{ cwd: commonPath, cancellation: signal ?? cancellation, ...priorityOpts },
+									networkOptions,
 									'ls-remote',
 									'--symref',
 									remote,
@@ -930,8 +947,10 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 
 								// `ls-remote` ran and the remote advertised no HEAD — a real "none".
 								answered = true;
-							} catch {
-								if (isCancellationError(ex)) throw ex;
+							} catch (networkEx) {
+								// Running out of time is a `CancellationError` too, but it is the network failing
+								// rather than the caller leaving
+								if (isCancellationError(networkEx) && networkEx.reason !== 'timeout') throw networkEx;
 							}
 						}
 
