@@ -58,6 +58,9 @@ const queueWaitAnnotationThreshold = 100;
 const eventLoopDelayAnnotationThreshold = 500;
 export const maxGitCliLength = 30000;
 
+/** The time limit, in milliseconds, of a run that sets none of its own when `GitOptions.gitTimeout` isn't set either */
+export const defaultGitTimeout = 60000;
+
 export const gitConfigsBranch = ['-c', 'color.branch=false'] as const;
 export const gitConfigsDiff = ['-c', 'color.diff=false', '-c', 'diff.mnemonicPrefix=false'] as const;
 // These are background reads, so they must never rewrite the index or take its lock (a stat-dirty file otherwise makes
@@ -536,7 +539,7 @@ export interface GitOptions {
 	env?: Record<string, string | undefined>;
 	/** Dynamic environment provider called for each command (e.g., host-discovered SCM credentials) */
 	getEnvironment?: () => Record<string, string | undefined> | undefined;
-	/** Git command timeout in milliseconds, for runs that don't set their own. Defaults to 60000. Set to 0 to disable. */
+	/** Git command timeout in milliseconds, for runs that don't set their own. Defaults to {@link defaultGitTimeout}. Set to 0 to disable. */
 	gitTimeout?: number;
 	/** Returns whether the workspace is currently trusted. Defaults to true when not provided. Called on every exec/stream. */
 	isTrusted?: () => boolean;
@@ -909,7 +912,7 @@ export class Git {
 		} = options;
 
 		// A run's own timeout holds even when the default is disabled (0), so an unrequested background run stays capped
-		const runTimeout = opts.timeout ?? this.options.gitTimeout ?? 60000;
+		const runTimeout = opts.timeout ?? this.options.gitTimeout ?? defaultGitTimeout;
 		const runOpts: Mutable<RunOptions> = {
 			...opts,
 			timeout: runTimeout === 0 ? undefined : runTimeout,
