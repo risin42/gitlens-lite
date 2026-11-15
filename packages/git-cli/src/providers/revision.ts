@@ -156,7 +156,7 @@ export class RevisionGitSubProvider implements GitRevisionSubProvider {
 	@gate()
 	private async getTreeForRevisionCore(repoPath: string, rev: string, path?: string): Promise<GitTreeEntry[]> {
 		const hasPath = Boolean(path);
-		const args = hasPath ? ['ls-tree', '-l', rev, '--', path] : ['ls-tree', '-lrt', rev, '--'];
+		const args = hasPath ? ['ls-tree', '-lz', rev, '--', path] : ['ls-tree', '-lrtz', rev, '--'];
 		const result = await this.git.run({ cwd: repoPath, errors: 'ignore' }, ...args);
 		const data = result.stdout.trim();
 		if (!data) return emptyArray as GitTreeEntry[];
