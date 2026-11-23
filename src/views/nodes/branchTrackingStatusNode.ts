@@ -286,7 +286,7 @@ export class BranchTrackingStatusNode
 				collapsibleState = TreeItemCollapsibleState.None;
 				contextValue = this.root
 					? ContextValues.StatusMissingUpstream
-					: ContextValues.BranchStatusSameAsUpstream;
+					: ContextValues.BranchStatusMissingUpstream;
 				icon = new ThemeIcon(
 					'warning',
 					new ThemeColor('gitlens-lite.decorations.branchMissingUpstreamForegroundColor' satisfies Colors),
