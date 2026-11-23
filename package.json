@@ -2500,6 +2500,16 @@
 							"null"
 						],
 						"default": null,
+						"enum": [
+							null,
+							true,
+							false
+						],
+						"enumDescriptions": [
+							"shows results based on the context",
+							"always shows results in the Side Bar",
+							"always shows results in the quick pick menu"
+						],
 						"markdownDescription": "Specifies whether to show the commit search results directly in the quick pick menu, in the Side Bar, or based on the context",
 						"scope": "window",
 						"order": 40
