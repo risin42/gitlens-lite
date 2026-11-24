@@ -160,7 +160,7 @@ export const searchCompletionOperators: SearchCompletionOperator[] = [
 				value: 'wip',
 				label: 'wip',
 				description: 'Filter to only show working tree changes (current and other worktrees)',
-				icon: 'gl-wip',
+				icon: 'pencil',
 			},
 		],
 	},
