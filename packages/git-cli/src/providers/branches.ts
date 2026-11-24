@@ -65,6 +65,9 @@ const nonInteractiveNetworkOptions = {
 	timeout: 10_000,
 } as const satisfies GitRunOptions;
 
+const mergeTreeRefNotFound = /^merge-tree: [^\r\n]+ - not something we can merge\s*$/i;
+const mergeTreeNoMergeBase = /^fatal: refusing to merge unrelated histories\s*$/i;
+
 export class BranchesGitSubProvider implements GitBranchesSubProvider {
 	constructor(
 		private readonly context: GitServiceContext,
@@ -1398,7 +1401,8 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 					if (isCancellationError(ex)) throw ex;
 
 					const msg: string = ex?.toString() ?? '';
-					if (GitErrors.notAValidObjectName.test(msg)) {
+					const stderr = ex instanceof GitError ? (ex.stderr ?? '') : '';
+					if (GitErrors.notAValidObjectName.test(msg) || mergeTreeRefNotFound.test(stderr)) {
 						scope?.error(
 							ex,
 							`'${targetBranch}' or '${branch}' not found - ensure the branches exist and are fully qualified (e.g. 'refs/heads/main')`,
@@ -1407,7 +1411,7 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 					} else if (GitErrors.badRevision.test(msg)) {
 						scope?.error(ex, `Invalid branch name: ${msg.slice(msg.indexOf("'"))}`);
 						return createConflictDetectionError('refNotFound');
-					} else if (GitErrors.noMergeBase.test(msg)) {
+					} else if (GitErrors.noMergeBase.test(msg) || mergeTreeNoMergeBase.test(stderr)) {
 						scope?.error(
 							ex,
 							`Unable to merge '${branch}' and '${targetBranch}' as they have no common ancestor`,
@@ -1547,13 +1551,14 @@ export class BranchesGitSubProvider implements GitBranchesSubProvider {
 			if (isCancellationError(ex)) throw ex;
 
 			const msg: string = ex?.toString() ?? '';
-			if (GitErrors.notAValidObjectName.test(msg)) {
+			const stderr = ex instanceof GitError ? (ex.stderr ?? '') : '';
+			if (GitErrors.notAValidObjectName.test(msg) || mergeTreeRefNotFound.test(stderr)) {
 				scope?.error(ex, `'${ours}' or '${theirs}' not found - ensure the branches/commits exist`);
 				return { ok: false, reason: 'refNotFound' };
 			} else if (GitErrors.badRevision.test(msg)) {
 				scope?.error(ex, `Invalid revision: ${msg.slice(msg.indexOf("'"))}`);
 				return { ok: false, reason: 'refNotFound' };
-			} else if (GitErrors.noMergeBase.test(msg)) {
+			} else if (GitErrors.noMergeBase.test(msg) || mergeTreeNoMergeBase.test(stderr)) {
 				scope?.error(ex, `Unable to merge '${ours}' and '${theirs}' as they have no common ancestor`);
 				return { ok: false, reason: 'noMergeBase' };
 			} else if (ex instanceof GitError && ex.stdout) {
