@@ -7,7 +7,7 @@ import { filterMap } from '@gitlens/utils/array.js';
 import { Logger } from '@gitlens/utils/logger.js';
 import type { SuppressedMessages } from './config.js';
 import { formatIdentityDisplayName, getCommitFormattedDate } from './git/utils/-webview/commit.utils.js';
-import { executeCommand } from './system/-webview/command.js';
+import { executeCommand, executeCoreCommand } from './system/-webview/command.js';
 import { configuration } from './system/-webview/configuration.js';
 import { openTerminal } from './system/-webview/terminal.js';
 import { openUrl } from './system/-webview/vscode/uris.js';
@@ -199,6 +199,20 @@ export function showGitInvalidConfigErrorMessage(): Promise<MessageItem | undefi
 		'error',
 		'GitLens is unable to use Git. Your Git configuration seems to be invalid. Please resolve any issues with your Git configuration and reload.',
 	);
+}
+
+export async function showGitXcodeLicenseErrorMessage(): Promise<void> {
+	const reload: MessageItem = { title: 'Reload Window' };
+	const result = await showMessage(
+		'error',
+		"GitLens is unable to use Git because the Xcode license agreement hasn't been accepted. Run `sudo xcodebuild -license accept` in a terminal, then reload the window.",
+		undefined,
+		null,
+		reload,
+	);
+	if (result === reload) {
+		void executeCoreCommand('workbench.action.reloadWindow');
+	}
 }
 
 export function showGitMissingErrorMessage(): Promise<MessageItem | undefined> {
