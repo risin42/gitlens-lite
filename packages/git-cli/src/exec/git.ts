@@ -180,6 +180,10 @@ export const GitErrors = {
 export { GitWarnings };
 export type { GitWarningKey } from '@gitlens/git/errors.js';
 
+function getRunKey(configs: readonly string[] | undefined, gitCommand: string): string {
+	return configs?.length ? `${configs.join(' ')} ${gitCommand}` : gitCommand;
+}
+
 export class GitError extends Error {
 	readonly cmd: string | undefined;
 	readonly exitCode: number | string | undefined;
@@ -865,7 +869,7 @@ export class Git {
 		if (options.caching != null) {
 			return options.caching.cache.getOrCreate(
 				options.caching.commonPath ?? options.cwd!,
-				gitCommand,
+				getRunKey(options.configs, gitCommand),
 				async (cacheable, signal) => {
 					// Bind the shared spawn to the aggregate `signal` (fires only when ALL current callers
 					// abort), not this-caller's `options.cancellation` — otherwise a superseded caller's
@@ -948,7 +952,7 @@ export class Git {
 		const unshared = options?.stdin != null || (options?.env != null && Object.keys(options.env).length > 0);
 		const cacheKey = `${correlationKey !== undefined ? `${correlationKey}:` : ''}${
 			unshared ? `${unsharedRunCounter.next()}:` : ''
-		}${cancellation != null ? `${getAbortSignalId(cancellation)}:` : ''}${gitCommand}`;
+		}${cancellation != null ? `${getAbortSignalId(cancellation)}:` : ''}${getRunKey(configs, gitCommand)}`;
 
 		// When the subprocess actually started — `start` includes GitQueue wait, which is congestion rather
 		// than anything the repository did. Stays undefined for a dedup rider or a command aborted while queued.
