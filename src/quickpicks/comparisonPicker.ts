@@ -54,6 +54,7 @@ export async function showComparisonPicker(
 				allowedAdditionalInput: { range: true, rev: true },
 				include: options?.headIncludes ?? ['branches', 'tags', 'HEAD'],
 				picked: head?.ref,
+				preserveTypedRevisions: true,
 				sort: { branches: { current: true } },
 			});
 
@@ -102,6 +103,7 @@ export async function showComparisonPicker(
 				exclude: [head.ref],
 				include: options?.baseIncludes ?? ['branches', 'tags', 'HEAD'],
 				picked: base?.ref,
+				preserveTypedRevisions: true,
 				sort: { branches: { current: true } },
 			});
 

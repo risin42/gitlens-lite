@@ -282,6 +282,7 @@ export class CompareBranchNode extends SubscribeableViewNode<'compare-branch', V
 			{
 				allowedAdditionalInput: { rev: true },
 				picked: this.branch.ref,
+				preserveTypedRevisions: true,
 				sort: { branches: { current: true }, tags: {} },
 			},
 		);
