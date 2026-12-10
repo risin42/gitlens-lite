@@ -179,10 +179,12 @@ export class TagCreateGitCommand extends QuickCommand<State> {
 
 			if (!steps.isAtStepOrUnset(Steps.Confirm)) continue;
 
-			if (this.confirm(state.confirm)) {
+			const tagExists = (await state.repo.git.tags.getTag(state.name)) != null;
+
+			if (tagExists || this.confirm(state.confirm)) {
 				using step = steps.enterStep(Steps.Confirm);
 
-				const result = yield* this.confirmStep(state, context);
+				const result = yield* this.confirmStep(state, context, tagExists);
 				if (result === StepResultBreak) {
 					state.flags = [];
 					if (step.goBack() == null) break;
@@ -244,27 +246,35 @@ export class TagCreateGitCommand extends QuickCommand<State> {
 		return value;
 	}
 
-	private *confirmStep(state: StepState<State<GlRepository>>, context: TagContext): StepResultGenerator<Flags[]> {
+	private *confirmStep(
+		state: StepState<State<GlRepository>>,
+		context: TagContext,
+		tagExists: boolean,
+	): StepResultGenerator<Flags[]> {
+		const forceItem = createFlagsQuickPickItem<Flags>(
+			state.flags,
+			state.message.length !== 0 ? ['--force', '-m'] : ['--force'],
+			{
+				label: `Force ${context.title}`,
+				description: `--force${state.message.length !== 0 ? ' -m' : ''}`,
+				detail: tagExists
+					? `Will move the existing tag ${state.name} to ${getReferenceLabel(state.reference)}`
+					: `Will forcibly create a new tag named ${state.name} at ${getReferenceLabel(state.reference)}`,
+			},
+		);
+
 		const step: QuickPickStep<FlagsQuickPickItem<Flags>> = this.createConfirmStep(
 			appendReposToTitle(`Confirm ${context.title}`, state, context),
-			[
-				createFlagsQuickPickItem<Flags>(state.flags, state.message.length !== 0 ? ['-m'] : [], {
-					label: context.title,
-					description: state.message.length !== 0 ? '-m' : '',
-					detail: `Will create a new tag named ${state.name} at ${getReferenceLabel(state.reference)}`,
-				}),
-				createFlagsQuickPickItem<Flags>(
-					state.flags,
-					state.message.length !== 0 ? ['--force', '-m'] : ['--force'],
-					{
-						label: `Force ${context.title}`,
-						description: `--force${state.message.length !== 0 ? ' -m' : ''}`,
-						detail: `Will forcibly create a new tag named ${state.name} at ${getReferenceLabel(
-							state.reference,
-						)}`,
-					},
-				),
-			],
+			tagExists
+				? [forceItem]
+				: [
+						createFlagsQuickPickItem<Flags>(state.flags, state.message.length !== 0 ? ['-m'] : [], {
+							label: context.title,
+							description: state.message.length !== 0 ? '-m' : '',
+							detail: `Will create a new tag named ${state.name} at ${getReferenceLabel(state.reference)}`,
+						}),
+						forceItem,
+					],
 			undefined,
 			{ placeholder: `Confirm ${context.title}` },
 		);

@@ -67,7 +67,9 @@ export async function* inputTagNameStep<
 				if (!valid) return [false, `'${value}' isn't a valid tag name`];
 
 				const alreadyExists = await state.repo.git.tags.getTag(value);
-				if (alreadyExists) return [false, `A tag named '${value}' already exists`];
+				if (alreadyExists) {
+					return [true, `A tag named '${value}' already exists. Continue to move it with Force Create Tag`];
+				}
 
 				return [true, undefined];
 			}
@@ -77,7 +79,9 @@ export async function* inputTagNameStep<
 				if (!valid) return [false, `'${value}' isn't a valid tag name`];
 
 				const alreadyExists = await repo.git.tags.getTag(value);
-				if (alreadyExists) return [false, `A tag named '${value}' already exists`];
+				if (alreadyExists) {
+					return [true, `A tag named '${value}' already exists. Continue to move it with Force Create Tag`];
+				}
 			}
 
 			return [true, undefined];
