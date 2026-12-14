@@ -3,7 +3,7 @@ import type { WorkspaceFolderResolver } from '@gitlens/git/models/worktree.js';
 import { GitWorktree } from '@gitlens/git/models/worktree.js';
 import { normalizePath } from '@gitlens/utils/path.js';
 import { maybeStopWatch } from '@gitlens/utils/stopwatch.js';
-import { iterateByDelimiter, unquoteCString } from '@gitlens/utils/string.js';
+import { iterateByDelimiter } from '@gitlens/utils/string.js';
 import { fileUri } from '@gitlens/utils/uri.js';
 
 interface WorktreeEntry {
