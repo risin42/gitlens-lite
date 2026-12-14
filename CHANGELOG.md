@@ -6,6 +6,47 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- Adds high contrast light defaults for all of GitLens' theme colors &mdash; blame annotations, branch and file decorations, and pull request and issue icons now meet high contrast levels instead of reusing the light theme's colors ([#2119](https://github.com/gitkraken/vscode-gitlens/issues/2119))
+- Shows a specific error on macOS when Git can't run because the Xcode license agreement hasn't been accepted, with the command to accept it, instead of reporting that Git couldn't be found ([#6343](https://github.com/gitkraken/vscode-gitlens/issues/6343))
+
+### Changed
+
+- Syncs fixes from upstream GitLens through December 13, 2026
+- Hardens how commit messages and pull request and issue text are rendered in hovers, view tooltips and _Inspect_ &mdash; links in that text can only open web or mail addresses, and only GitLens' own actions can run commands ([#6200](https://github.com/gitkraken/vscode-gitlens/issues/6200))
+- Changes comparisons in the _Search & Compare_ view to follow `HEAD` and branches after a commit or checkout, and keeps a revision typed into the comparison pickers (e.g. `HEAD~1`) as typed instead of pinning it to the commit it pointed to ([#6583](https://github.com/gitkraken/vscode-gitlens/issues/6583), [#1795](https://github.com/gitkraken/vscode-gitlens/issues/1795))
+- Improves editing of multi-line settings in the Settings editor &mdash; the commit and stash tooltip formats now use a multi-line text box ([#1586](https://github.com/gitkraken/vscode-gitlens/issues/1586))
+- Changes background working-tree diff reads to leave the index alone (Git 2.46+), so they no longer take `index.lock` while you stage or commit
+- Changes the background default branch lookup to never prompt for credentials and to give up after 10 seconds
+- Removes an unused inline script from the _Interactive Rebase Editor_, so its state is only ever embedded as encoded data ([#6201](https://github.com/gitkraken/vscode-gitlens/issues/6201))
+
+### Fixed
+
+- Fixes GitLens silently failing when Git can't be found or used &mdash; GitLens now shows the error, and setting `git.path` to a working Git restores everything without reloading the window ([#6343](https://github.com/gitkraken/vscode-gitlens/issues/6343))
+- Fixes _Force Create Tag_ being unusable: _Create Tag_ rejected an existing tag name before the confirmation, and _Force Create Tag_ didn't pass `--force` to Git &mdash; an existing name now continues to the confirmation, which offers only _Force Create Tag_ to move the tag ([#4256](https://github.com/gitkraken/vscode-gitlens/issues/4256))
+- Fixes _Add Remote_ rejecting local-folder URLs such as `file://`, absolute paths, Windows drive paths and UNC shares ([#4117](https://github.com/gitkraken/vscode-gitlens/issues/4117))
+- Fixes the _Inspect_ view not autolinking issues and pull requests in the first commit it shows, and changes to the `gitlens-lite.views.commitDetails.autolinks.enabled` setting not applying to the commit already shown ([#6204](https://github.com/gitkraken/vscode-gitlens/issues/6204))
+- Fixes the _Repositories_ view's _Stashes_, _Remotes_ and _Tags_ sections not updating until a manual refresh, such as after dropping a stash ([#4829](https://github.com/gitkraken/vscode-gitlens/issues/4829))
+- Fixes faint inline blame annotations in high contrast dark themes ([#2058](https://github.com/gitkraken/vscode-gitlens/issues/2058))
+- Fixes _File History_ erroring or skipping a commit whose message or author name contains an ASCII record (0x1E) or group (0x1D) separator character &mdash; also fixes tags and stashes with these characters in their messages ([#5659](https://github.com/gitkraken/vscode-gitlens/issues/5659))
+- Fixes file names that Git quotes (holding `"`, `\`, a tab or a newline) or that contain ` b/` being read wrongly in status, diffs, commit file lists, file history and blame
+- Fixes remote links and recognition for repositories cloned through the SSH hosts for port 443 of Bitbucket, GitHub and GitLab, including links from such a clone asking to add a remote ([#6174](https://github.com/gitkraken/vscode-gitlens/issues/6174), [#6234](https://github.com/gitkraken/vscode-gitlens/issues/6234))
+- Fixes GitLens not recognizing SSH remotes written as `host:path` without a user, such as an SSH host alias `myalias:org/repo.git` ([#6564](https://github.com/gitkraken/vscode-gitlens/issues/6564))
+- Fixes a remote URL with an `@` in its path being recognized as a repository on a different host ([#6185](https://github.com/gitkraken/vscode-gitlens/issues/6185))
+- Fixes _Copy Remote File URL_ and _Open File on Remote_ linking to a backwards line range (e.g. `#L3-L2`) when the cursor is at the start of a line with nothing selected ([#6186](https://github.com/gitkraken/vscode-gitlens/issues/6186))
+- Fixes errors in blame, views, and remote links when a custom remote's (`gitlens-lite.remotes`) `regex` matches the full remote URL without capturing both the domain and the path &mdash; the entry is now skipped for that remote ([#4852](https://github.com/gitkraken/vscode-gitlens/issues/4852))
+- Fixes the `gitlens-lite.advanced.commits.delayLoadingFileDetails` and `gitlens-lite.gitCommands.search.showResultsInSideBar` settings not being editable from the Settings editor ([#5816](https://github.com/gitkraken/vscode-gitlens/issues/5816), [#6235](https://github.com/gitkraken/vscode-gitlens/issues/6235))
+- Fixes a missing upstream's status node in views reporting itself as in sync with its upstream
+- Fixes failed Git reads (tags, refs, remotes, the current user, config) being cached as real empty answers until an unrelated change cleared them
+- Fixes a cancelled Git read being taken, and cached, as a complete answer &mdash; e.g. a short page of commits with no more to load
+- Fixes a read shared by several callers failing for all of them when only one cancelled
+- Fixes Git runs never settling when their output couldn't be decoded, and Git runs that differ only in a `-c` config sharing one result
+- Fixes a timed-out or cancelled Git on Windows leaving the real Git process running
+- Fixes working-tree changes going unreported for a repository under a folder named `*.git` or inside `node_modules`
+- Fixes hangs in the untracked and conflicted file checks, which now carry the Git time limit
+- Fixes merge conflict checks misreporting a missing branch or unrelated histories
+
 ## [19.6.1] - 2026-11-12
 
 ### Added
