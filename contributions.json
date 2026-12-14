@@ -2153,17 +2153,6 @@
 				]
 			}
 		},
-		"gitlens.openPatch": {
-			"label": "Open Patch...",
-			"commandPalette": "false && gitlens:enabled",
-			"menus": {
-				"editor/title": [
-					{
-						"when": "false && editorLangId == diff"
-					}
-				]
-			}
-		},
 		"gitlens.openRepoOnRemote": {
 			"label": "Open Repository on Remote",
 			"icon": "$(globe)",

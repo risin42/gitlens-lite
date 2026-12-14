@@ -5098,11 +5098,6 @@
 				"category": "GitLens"
 			},
 			{
-				"command": "gitlens.openPatch",
-				"title": "Open Patch...",
-				"category": "GitLens"
-			},
-			{
 				"command": "gitlens.openRepoOnRemote",
 				"title": "Open Repository on Remote",
 				"category": "GitLens",
@@ -8742,10 +8737,6 @@
 					"when": "gitlens:enabled"
 				},
 				{
-					"command": "gitlens.openPatch",
-					"when": "false && gitlens:enabled"
-				},
-				{
 					"command": "gitlens.openRepoOnRemote",
 					"when": "gitlens:repos:withRemotes"
 				},
@@ -10832,6 +10823,16 @@
 					"group": "navigation@2"
 				},
 				{
+					"command": "gitlens.rebase.reopenAsInteractiveEditor:editor/title",
+					"when": "resourceFilename == git-rebase-todo && activeCustomEditorId != gitlens.rebase",
+					"group": "navigation@10"
+				},
+				{
+					"command": "gitlens.rebase.reopenAsTextEditor:editor/title",
+					"when": "resourceFilename == git-rebase-todo && activeCustomEditorId == gitlens.rebase",
+					"group": "navigation@10"
+				},
+				{
 					"command": "gitlens.clearFileAnnotations",
 					"when": "resource in gitlens:tabs:blameable && (gitlens:window:annotated =~ /computed\\b/ || (resource in gitlens:tabs:annotated && resource not in gitlens:tabs:annotated:computing)) && config.gitlens-lite.menus.editorGroup.blame",
 					"group": "navigation@100"
@@ -10896,16 +10897,6 @@
 					"group": "navigation@-97"
 				},
 				{
-					"command": "gitlens.rebase.reopenAsInteractiveEditor:editor/title",
-					"when": "resourceFilename == git-rebase-todo && activeCustomEditorId != gitlens.rebase",
-					"group": "navigation@10"
-				},
-				{
-					"command": "gitlens.rebase.reopenAsTextEditor:editor/title",
-					"when": "resourceFilename == git-rebase-todo && activeCustomEditorId == gitlens.rebase",
-					"group": "navigation@10"
-				},
-				{
 					"command": "gitlens.rebase.refresh",
 					"when": "resourceFilename == git-rebase-todo && activeCustomEditorId == gitlens.rebase",
 					"group": "navigation@99"
@@ -10924,10 +10915,6 @@
 					"command": "gitlens.rebase.disableEditor:editor/title",
 					"when": "resourceFilename == git-rebase-todo && (activeCustomEditorId == gitlens.rebase || gitlens:rebase:editor:enabled)",
 					"group": "9_gitlens@2"
-				},
-				{
-					"command": "gitlens.openPatch",
-					"when": "false && editorLangId == diff"
 				}
 			],
 			"editor/title/context": [
